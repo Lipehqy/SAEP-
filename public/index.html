@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lng="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Almoxarifado</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Tela de Login -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="logo-placeholder">
+                <img src="Logo SAEP.png" alt="SAEP Logo" class="login-logo">
+            </div>
+            <h1>Sistema de Almoxarifado</h1>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Usuário</label>
+                    <input type="text" id="username" placeholder="Digite seu usuário" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" placeholder="Digite sua senha" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Entrar</button>
+                <div id="loginError" class="error-message"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tela Principal -->
+    <div id="mainScreen" class="screen">
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <img src="Logo SAEP.png" alt="SAEP Logo" class="nav-logo">
+                <span class="brand-name">SAEP</span>
+            </div>
+            <div class="navbar-user">
+                <span id="userDisplay" class="user-name">Usuário</span>
+                <button id="logoutBtn" class="btn btn-logout">Sair</button>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <ul class="menu">
+                    <li><button class="menu-item active" data-screen="dashboard">Dashboard</button></li>
+                    <li><button class="menu-item" data-screen="products">Cadastro de Produtos</button></li>
+                    <li><button class="menu-item" data-screen="stock">Gestão de Estoque</button></li>
+                    <li><button class="menu-item" data-screen="history">Histórico</button></li>
+                </ul>
+            </div>
+
+            <div class="content">
+                <!-- Dashboard -->
+                <div id="dashboard" class="page active">
+                    <h2>Dashboard</h2>
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-icon">📊</div>
+                            <div class="card-content">
+                                <h3>Total de Produtos</h3>
+                                <p id="totalProducts" class="card-value">0</p>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon">⚠️</div>
+                            <div class="card-content">
+                                <h3>Produtos em Alerta</h3>
+                                <p id="alertProducts" class="card-value">0</p>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon">📈</div>
+                            <div class="card-content">
+                                <h3>Movimentações Hoje</h3>
+                                <p id="todayMovements" class="card-value">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cadastro de Produtos -->
+                <div id="products" class="page">
+                    <div class="page-header">
+                        <h2>Cadastro de Produtos</h2>
+                        <button id="newProductBtn" class="btn btn-primary">+ Novo Produto</button>
+                    </div>
+
+                    <!-- Formulário de Novo Produto -->
+                    <div id="productForm" class="form-container hidden">
+                        <h3 id="formTitle">Novo Produto</h3>
+                        <form id="productFormElement">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="productName">Nome do Produto</label>
+                                    <input type="text" id="productName" placeholder="Ex: Cimento Portland" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="productCode">Código</label>
+                                    <input type="text" id="productCode" placeholder="Ex: CP-001" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="productCategory">Categoria</label>
+                                    <input type="text" id="productCategory" placeholder="Ex: Cimentos" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="productUnit">Unidade</label>
+                                    <select id="productUnit" required>
+                                        <option value="">Selecione</option>
+                                        <option value="kg">kg</option>
+                                        <option value="un">Unidade</option>
+                                        <option value="m">Metro</option>
+                                        <option value="m2">Metro Quadrado</option>
+                                        <option value="m3">Metro Cúbico</option>
+                                        <option value="l">Litro</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="productMinStock">Estoque Mínimo</label>
+                                    <input type="number" id="productMinStock" placeholder="0" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="productCurrentStock">Estoque Atual</label>
+                                    <input type="number" id="productCurrentStock" placeholder="0" min="0" required>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Salvar</button>
+                                <button type="button" id="cancelProductBtn" class="btn btn-secondary">Cancelar</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Busca de Produtos -->
+                    <div class="search-container">
+                        <input type="text" id="productSearch" placeholder="Buscar produto por nome ou código...">
+                    </div>
+
+                    <!-- Lista de Produtos -->
+                    <div class="table-container">
+                        <table id="productsTable">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Nome</th>
+                                    <th>Categoria</th>
+                                    <th>Estoque</th>
+                                    <th>Mínimo</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsBody">
+                            </tbody>
+                        </table>
+                        <div id="emptyProducts" class="empty-state">
+                            <p>Nenhum produto cadastrado</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gestão de Estoque -->
+                <div id="stock" class="page">
+                    <div class="page-header">
+                        <h2>Gestão de Estoque</h2>
+                        <button id="newMovementBtn" class="btn btn-primary">+ Nova Movimentação</button>
+                    </div>
+
+                    <!-- Formulário de Movimentação -->
+                    <div id="movementForm" class="form-container hidden">
+                        <h3>Nova Movimentação</h3>
+                        <form id="movementFormElement">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="movementProduct">Produto</label>
+                                    <select id="movementProduct" required>
+                                        <option value="">Selecione um produto</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="movementType">Tipo de Movimentação</label>
+                                    <select id="movementType" required>
+                                        <option value="">Selecione</option>
+                                        <option value="entrada">Entrada</option>
+                                        <option value="saida">Saída</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="movementQuantity">Quantidade</label>
+                                    <input type="number" id="movementQuantity" placeholder="0" min="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="movementDate">Data</label>
+                                    <input type="date" id="movementDate" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="movementObservation">Observação</label>
+                                <textarea id="movementObservation" placeholder="Adicione uma observação (opcional)"></textarea>
+                            </div>
+                            <div id="movementAlert" class="alert hidden"></div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Confirmar</button>
+                                <button type="button" id="cancelMovementBtn" class="btn btn-secondary">Cancelar</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Filtro de Estoque -->
+                    <div class="filter-container">
+                        <select id="stockFilter">
+                            <option value="">Todos os produtos</option>
+                            <option value="alert">Produtos em Alerta</option>
+                            <option value="normal">Produtos Normais</option>
+                        </select>
+                    </div>
+
+                    <!-- Lista de Estoque -->
+                    <div class="table-container">
+                        <table id="stockTable">
+                            <thead>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th>Estoque Atual</th>
+                                    <th>Estoque Mínimo</th>
+                                    <th>Status</th>
+                                    <th>Última Movimentação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stockBody">
+                            </tbody>
+                        </table>
+                        <div id="emptyStock" class="empty-state">
+                            <p>Nenhum produto disponível</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Histórico -->
+                <div id="history" class="page">
+                    <div class="page-header">
+                        <h2>Histórico de Movimentações</h2>
+                    </div>
+
+                    <!-- Filtro de Histórico -->
+                    <div class="filter-container">
+                        <input type="text" id="historyProductFilter" placeholder="Filtrar por produto...">
+                        <select id="historyTypeFilter">
+                            <option value="">Todos os tipos</option>
+                            <option value="entrada">Entrada</option>
+                            <option value="saida">Saída</option>
+                        </select>
+                    </div>
+
+                    <!-- Lista de Histórico -->
+                    <div class="table-container">
+                        <table id="historyTable">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Produto</th>
+                                    <th>Tipo</th>
+                                    <th>Quantidade</th>
+                                    <th>Responsável</th>
+                                    <th>Observação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyBody">
+                            </tbody>
+                        </table>
+                        <div id="emptyHistory" class="empty-state">
+                            <p>Nenhuma movimentação registrada</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
